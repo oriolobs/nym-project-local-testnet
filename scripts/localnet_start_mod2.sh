@@ -25,7 +25,7 @@ read -p "Do you want to use the listed local IP addresses for the mixnodes? (y/n
 
 # Check the user's choice
 if [ "$choice" == "y" ]; then
-  echo "Proceeding with the listed IP addresses for the mixnodes. The gateway will have the localhost IP"
+  echo "Proceeding with the listed IP addresses for the mixnodes. The gateway will have the localhost"
 elif [ "$choice" == "n" ]; then
   echo "Using localhost IP (127.0.0.1) for the mixnodes and gateway..."
   for ((i=1; i<=3; i++)); do
