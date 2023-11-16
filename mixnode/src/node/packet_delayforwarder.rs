@@ -60,7 +60,10 @@ where
         let next_hop = packet.next_hop();
         let packet_type = packet.packet_type();
         let packet = packet.into_packet();
-
+        
+        // Print a message when a packet is forwarded
+        println!("Forwarding packet to next hop: {}", next_hop);
+        
         if let Err(err) = self
             .mixnet_client
             .send_without_response(next_hop, packet, packet_type)
