@@ -3,6 +3,7 @@
 
 #[macro_use]
 extern crate rocket;
+#[macro_use]
 extern crate cursive;
 
 use ::nym_config::defaults::setup_env;
@@ -18,6 +19,8 @@ use nym_bin_common::setup_tracing;
 use nym_mixnode_common::measure;
 #[cfg(feature = "cpucycles")]
 use tracing::instrument;
+
+use cursive::Cursive;
 
 mod commands;
 mod config;
