@@ -37,6 +37,17 @@ else
   exit 1
 fi
 
+# Check if the 'metrics' session already exists
+if ! tmux has-session -t metrics 2>/dev/null; then
+    # 'metrics' session does not exist, create it
+    echo "Starting metrics tracking..."
+    tmux new-session -d -s metrics -n 'Metrics' "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-metrics --run-metrics \"; /usr/bin/env sh -i"
+    tmux split-window -h -t metrics:0 "/usr/bin/env sh -i"  # Split horizontally for an additional pane
+    sleep 2  # Add some sleep time to ensure the session is created
+else
+    echo "'metrics' session already exists."
+fi
+
 echo "initialising mixnode1..."
 RUST_LOG=debug cargo run --release --bin nym-mixnode -- init --id "mix1-$suffix" --host ${ip_addresses[1]} --mix-port 10001 --verloc-port 20001 --http-api-port 30001 --output=json >> "$localnetdir/mix1.json"
 
@@ -84,15 +95,57 @@ address=$(jq -r .client_address "$localnetdir/network_requester.json")
 echo "initialising socks5 client..."
 RUST_LOG=debug cargo run --release --bin nym-socks5-client -- init --id "socks5-client-$suffix" --provider "$address" --custom-mixnet "$networkfile" --no-cover
 
+# Check if the 'mainapp' session already exists
+if ! tmux has-session -t mainapp 2>/dev/null; then
+    # 'mainapp' session does not exist, create it
+    echo "Starting GUI and main loop..."
+    tmux new-session -d -s mainapp -n 'Main App' "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-mixnode \"; /usr/bin/env sh -i"
+    sleep 2  # Add some sleep time to ensure the session is created
+else
+    echo "'mainapp' session already exists."
+fi
+
+# After creating 'mainapp' session
+sleep 5  # Add more sleep time to ensure the sessions are created# After creating 'mainapp' session
+sleep 5  # Add more sleep time to ensure the sessions are created
+
 # startup the clients
 tmux new-window -t 1 -n 'Clients' -d "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-network-requester -- run --id network-requester-$suffix --custom-mixnet $networkfile \"; /usr/bin/env sh -i"
-tmux split-window -t localnet:1 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-socks5-client -- run --id socks5-client-$suffix --custom-mixnet $networkfile \"; /usr/bin/env sh -i"
-tmux split-window -t localnet:1
+tmux split-window -t 1 -v "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-socks5-client -- run --id socks5-client-$suffix --custom-mixnet $networkfile \"; /usr/bin/env sh -i"
 
 # prepare the command to test the socks5
-tmux send-keys -t localnet:1 "time curl -x socks5h://127.0.0.1:1080 https://test-download-files-nym.s3.amazonaws.com/download-files/1MB.zip --output /dev/null 2>&1"
+tmux send-keys -t 1 "time curl -x socks5h://127.0.0.1:1080 https://test-download-files-nym.s3.amazonaws.com/download-files/1MB.zip --output /dev/null 2>&1" C-m
 
-tmux select-layout -t localnet:0 tiled
-tmux select-layout -t localnet:1 tiled
+tmux select-layout -t 0 tiled
+tmux select-layout -t 1 tiled
 
-tmux attach -tlocalnet
+# Check if the 'localnet' session already exists
+if tmux has-session -t localnet 2>/dev/null; then
+    # 'localnet' session exists, kill it
+    tmux kill-session -t localnet
+fi
+
+# Check if the 'localnet' session already exists
+if tmux has-session -t localnet 2>/dev/null; then
+    # 'localnet' session exists, kill it
+    tmux kill-session -t localnet
+fi
+
+# Especifica el binario a ejecutar para localnet
+localnet_binary="nym-mixnode"  # Reemplaza con el binario que desees ejecutar
+
+# Create a new tmux session for localnet
+tmux new-session -d -s localnet -n Mixnet "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin $localnet_binary -- run --id mix1-$suffix \"; /usr/bin/env sh -i"
+tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin $localnet_binary -- run --id mix2-$suffix \"; /usr/bin/env sh -i"
+tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin $localnet_binary -- run --id mix3-$suffix \"; /usr/bin/env sh -i"
+tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-gateway -- run --id gateway-$suffix \"; /usr/bin/env sh -i"
+
+# Especifica el binario a ejecutar para metrics
+metrics_binary="nym-network-statistics"  # Reemplaza con el binario que desees ejecutar para métricas
+
+# Open a new terminal for metrics
+gnome-terminal --tab --title="Metrics" -- /usr/bin/env sh -c "RUST_LOG=debug cargo run --release --bin $metrics_binary; /usr/bin/env sh -i"
+
+# Attach to the localnet session
+tmux attach -t localnet
+
