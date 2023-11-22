@@ -21,7 +21,7 @@ for ((i=0; i<${#ip_addresses[@]}; i++)); do
 done
 
 # Ask the user for input
-read -p "Do you want to use the listed local IP addresses for the mixnodes? (y/n): " choice
+read -p "Do you want to use the listed local IP addresses for the mixnodes? If response is 'n', localhost address will be used instead. (y/n): " choice
 
 # Check the user's choice
 if [ "$choice" == "y" ]; then

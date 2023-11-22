@@ -3,6 +3,7 @@
 
 #[macro_use]
 extern crate rocket;
+extern crate cursive;
 
 use ::nym_config::defaults::setup_env;
 use clap::{crate_name, crate_version, Parser};
@@ -21,6 +22,7 @@ use tracing::instrument;
 mod commands;
 mod config;
 mod node;
+mod gui;
 
 lazy_static! {
     pub static ref PRETTY_BUILD_INFORMATION: String = bin_info!().pretty_print();
@@ -72,6 +74,9 @@ async fn main() -> anyhow::Result<()> {
     }
 
     commands::execute(args).await?;
+
+    // Call the GUI
+    gui::run_gui();
 
     cfg_if::cfg_if! {
     if #[cfg(feature = "cpucycles")] {
