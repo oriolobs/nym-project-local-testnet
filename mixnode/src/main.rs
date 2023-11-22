@@ -3,8 +3,8 @@
 
 #[macro_use]
 extern crate rocket;
-#[macro_use]
-extern crate cursive;
+// #[macro_use]
+// extern crate cursive;
 
 use ::nym_config::defaults::setup_env;
 use clap::{crate_name, crate_version, Parser};
@@ -20,7 +20,8 @@ use nym_mixnode_common::measure;
 #[cfg(feature = "cpucycles")]
 use tracing::instrument;
 
-use cursive::Cursive;
+// use cursive::Cursive;
+use cursive::views::{Dialog, TextView};use cursive::views::{Dialog, TextView};
 
 mod commands;
 mod config;
