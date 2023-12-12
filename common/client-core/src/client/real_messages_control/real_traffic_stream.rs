@@ -397,7 +397,11 @@ where
                         Poll::Ready(Some(StreamMessage::Real(Box::new(real_next))))
                     } else {
                         // otherwise construct a dummy one
-                        Poll::Ready(Some(StreamMessage::Cover))
+                        // Poll::Ready(Some(StreamMessage::Cover))
+                        // [MIXCORR] For this cover-disabling patch, return Pending instead of
+                        // [MIXCORR] 'Poll::Ready(Some(StreamMessage::Cover))' when no genuine
+                        // [MIXCORR] message is available to be sent.
+                        Poll::Pending
                     }
                 }
             }

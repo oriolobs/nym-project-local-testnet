@@ -49,6 +49,8 @@ impl<R: MessageReceiver> ReceivedMessagesBufferInner<R> {
     fn recover_from_fragment(&mut self, fragment_data: &[u8]) -> Option<NymMessage> {
         if nym_sphinx::cover::is_cover(fragment_data) {
             trace!("The message was a loop cover message! Skipping it");
+            // [MIXCORR] Make sure to log if this unwanted event occurs.
+            info!("[MIXCORR] [process_received_fragment] We received a Cover message, but shouldn't have for this experiment");
             return None;
         }
 

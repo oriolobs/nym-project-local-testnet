@@ -708,14 +708,14 @@ where
             .cover_traffic
             .disable_loop_cover_traffic_stream
         {
-            Self::start_cover_traffic_stream(
+            /*Self::start_cover_traffic_stream(
                 &self.config.debug,
                 ack_key,
                 self_address,
                 shared_topology_accessor.clone(),
                 message_sender,
                 shutdown.fork("cover_traffic_stream"),
-            );
+            );*/
         }
 
         debug!("Core client startup finished!");
