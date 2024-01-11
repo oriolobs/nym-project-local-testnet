@@ -89,6 +89,19 @@ tmux new-window -t 1 -n 'Clients' -d "/usr/bin/env sh -c \" RUST_LOG=debug cargo
 tmux split-window -t localnet:1 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-socks5-client -- run --id socks5-client-$suffix --custom-mixnet $networkfile \"; /usr/bin/env sh -i"
 tmux split-window -t localnet:1
 
+# Define function to capture traffic with tcpdump
+capture_traffic() {
+    echo "Capturing traffic on loopback interface. Use Wireshark to analyze the capture file."
+    tcpdump -i lo -w "$localnetdir/traffic_capture.pcap" &
+}
+
+# Capture traffic if needed
+read -p "Do you want to capture traffic for Wireshark analysis? (y/n): " capture_choice
+if [[ "$capture_choice" == "y" ]]; then
+    capture_traffic
+fi
+
+
 # prepare the command to test the socks5
 tmux send-keys -t localnet:1 "time curl -x socks5h://127.0.0.1:1080 https://test-download-files-nym.s3.amazonaws.com/download-files/1MB.zip --output /dev/null 2>&1"
 
