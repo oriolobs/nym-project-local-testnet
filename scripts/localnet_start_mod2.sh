@@ -7,6 +7,12 @@ suffix=$(openssl rand -base64 10 | tr -dc 'a-zA-Z0-9')
 localnetdir="$HOME/.nym/localnets/localnet.$suffix"
 mkdir -p "$localnetdir"
 
+# set the log_file route
+log_file="$localnetdir/nym_traffic_log.txt"
+
+# Set RUST_LOG_STYLE to always for color output
+export RUST_LOG_STYLE=always
+
 echo "Using $localnetdir for the localnet"
 
 #!/usr/bin/env bash
@@ -29,9 +35,9 @@ if [ "$choice" == "y" ]; then
 elif [ "$choice" == "n" ]; then
   echo "Using localhost IP (127.0.0.1) for the mixnodes and gateway..."
   for ((i=1; i<=3; i++)); do
-    sed -i "s/--host ${ip_addresses[$i]}/--host 127.0.0.1/g" "$localnetdir/mix$i.json"
+    ip_addresses[$i]="127.0.0.1"
   done
-  sed -i "s/--host ${ip_addresses[0]}/--host 127.0.0.1/g" "$localnetdir/gateway.json"
+  ip_addresses[0]="127.0.0.1"
 else
   echo "Invalid choice. Please run the script again."
   exit 1
@@ -61,11 +67,11 @@ trap 'tmux kill-session -t localnet' INT
 echo "starting the mixnet..."
 tmux start-server
 
-# modified RUST_LOG in order to see DEBUG logging
-tmux new-session -d -s localnet -n Mixnet -d "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix1-$suffix \""
-tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix2-$suffix \""
-tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix3-$suffix \""
-tmux split-window -t localnet:0 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run --release --bin nym-gateway -- run --id gateway-$suffix \""
+# modified RUST_LOG in order to see DEBUG logging and export to file
+tmux new-session -d -s localnet -n Mixnet -d "script -q -c 'RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix1-$suffix' $log_file"
+tmux split-window -t localnet:0 "script -q -c 'RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix2-$suffix' $log_file"
+tmux split-window -t localnet:0 "script -q -c 'RUST_LOG=debug cargo run --release --bin nym-mixnode -- run --id mix3-$suffix' $log_file"
+tmux split-window -t localnet:0 "script -q -c 'RUST_LOG=debug cargo run --release --bin nym-gateway -- run --id gateway-$suffix' $log_file"
 
 # tmux split-window -t localnet:0 "/usr/bin/env sh -c \"RUST_LOG=debug cargo run --release --bin nym-gateway -- run --id gateway-$suffix\""
 
@@ -90,20 +96,20 @@ tmux split-window -t localnet:1 "/usr/bin/env sh -c \" RUST_LOG=debug cargo run 
 tmux split-window -t localnet:1
 
 # Define function to capture traffic with tcpdump
-capture_traffic() {
-    echo "Capturing traffic on loopback interface. Use Wireshark to analyze the capture file."
-    tcpdump -i lo -w "$localnetdir/traffic_capture.pcap" &
-}
+# capture_traffic() {
+#    echo "Capturing traffic on loopback interface. Use Wireshark to analyze the capture file."
+#    tcpdump -i lo -w "$localnetdir/traffic_capture.pcap" &
+# }
 
 # Capture traffic if needed
-read -p "Do you want to capture traffic for Wireshark analysis? (y/n): " capture_choice
-if [[ "$capture_choice" == "y" ]]; then
-    capture_traffic
-fi
+# read -p "Do you want to capture traffic for Wireshark analysis? (y/n): " capture_choice
+# if [[ "$capture_choice" == "y" ]]; then
+#     capture_traffic
+# fi
 
 
 # prepare the command to test the socks5
-tmux send-keys -t localnet:1 "time curl -x socks5h://127.0.0.1:1080 https://test-download-files-nym.s3.amazonaws.com/download-files/1MB.zip --output /dev/null 2>&1"
+# tmux send-keys -t localnet:1 "time curl -x socks5h://127.0.0.1:1080 https://test-download-files-nym.s3.amazonaws.com/download-files/1MB.zip --output /dev/null 2>&1"
 
 tmux select-layout -t localnet:0 tiled
 tmux select-layout -t localnet:1 tiled
