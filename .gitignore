@@ -46,3 +46,7 @@ cpu-cycles/libcpucycles/build
 foxyfox.env
 
 .next
+scripts/testing2.txt
+scripts/testing.txt
+scripts/downloaded_200MB.zip
+scripts/downloaded_5MB.zip
