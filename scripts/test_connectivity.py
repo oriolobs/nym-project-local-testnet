@@ -5,10 +5,10 @@ BASE_URL = "http://ipv4.download.thinkbroadband.com/"
 
 # Define the file size options
 file_sizes = {
+    "1": "1MB.zip",
     "5": "5MB.zip",
     "20": "20MB.zip",
-    "50": "50MB.zip",
-    "200": "200MB.zip",
+    "50": "50MB.zip"
 }
 
 # Function to download the file
@@ -21,7 +21,10 @@ def download_file(file_size, proxy_url):
         local_filename = f"downloaded_{file_size}MB.zip"
 
         # Prepare curl command with write-out options for download details
-        curl_command = f"curl -x {proxy_url} {url} -o {local_filename} --progress-bar --write-out 'Download completed.\\nTotal time: %{{time_total}}s\\nDownload speed: %{{speed_download}} bytes/sec\\n'"
+        if file_size == 1:
+            curl_command = f"curl -x {proxy_url} http://speedtest.ftp.otenet.gr/files/test1Mb.db -o {local_filename} --progress-bar --write-out 'Download completed.\\nTotal time: %{{time_total}}s\\nDownload speed: %{{speed_download}} bytes/sec\\n'"
+        else:
+            curl_command = f"curl -x {proxy_url} {url} -o {local_filename} --progress-bar --write-out 'Download completed.\\nTotal time: %{{time_total}}s\\nDownload speed: %{{speed_download}} bytes/sec\\n'"
 
         # Start the download
         print(f"Downloading {file_size}MB file through {proxy_url}...")

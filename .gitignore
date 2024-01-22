@@ -50,3 +50,8 @@ scripts/testing2.txt
 scripts/testing.txt
 scripts/downloaded_200MB.zip
 scripts/downloaded_5MB.zip
+scripts/downloaded_50MB.zip
+scripts/downloaded_1MB.zip
+scripts/enp0s3_20240121_204158.pcap
+.gitignore
+scripts/enp0s3_20240121_204554.pcap
